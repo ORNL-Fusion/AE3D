@@ -910,15 +910,15 @@ c
      >           ans_css*gsz_j(k,m)*kprl_j*rnj*rni*iota_inv_pf(m)
 	  else
            stell_rfp_specific_term2 =
-     >         -ans_scs*gss_j(k,m)*rmj*iotapf(m)*kprl_i
+     >         -ans_scs*gss_j(k,m)*rmi*iotapf(m)*kprl_j
            stell_rfp_specific_term3 =
      >          ans_scs*(gss_ji_djds2(k,m)*kprl_ij
-     >          - gss_djds(k,m)*iotapf(m)*(kprl_i*rmj - kprl_j*rmi)
+     >          + gss_djds(k,m)*iotapf(m)*(kprl_i*rmj + kprl_j*rmi)
      >          + rmi*rmj*gss_j(k,m)*iotapf(m)*iotapf(m))
            stell_rfp_specific_term4 =
-     >          -ans_scs*gst_djdt(k,m)*kprl_j*rmi*iotapf(m)
+     >          +ans_scs*gst_djdt(k,m)*kprl_j*rmi*iotapf(m)
            stell_rfp_specific_term5 =
-     >          -ans_css*gst_j(k,m)*rmi*rmj*kprl_j*iotapf(m)
+     >          +ans_css*gst_j(k,m)*rmi*rmj*kprl_j*iotapf(m)
            stell_rfp_specific_term6 =
      >          -ans_scs*gsz_djdz(k,m)*kprl_j*rmi*iotapf(m)
            stell_rfp_specific_term7 =
@@ -933,7 +933,7 @@ c
      5           + ans_scs*gsz_djdz(k,m)*kprl_ij
      1           
            bb2(i,j,m) = bb2(i,j,m) + stell_rfp_specific_term2
-     6           - ans_css*gsz_j(k,m)*rnj*kprl_j
+     6           - ans_css*gsz_j(k,m)*rnj*kprl_ij
      8           - ans_css*(rmi*pres_a_zet_ft(k,m)               !new sym pressure term
      9           + rni*pres_a_tht_ft(k,m))                       !new sym pressure term
      1           - 0.5*ans_ccc*jprl_over_b_ft(k,m)
@@ -964,8 +964,8 @@ c     7          - ans_ccc*b3_ft(k,m)*((kprl_i*kprl_j)**2)         !grad to grad
      3          + stell_rfp_specific_term5          
      5          + ans_scs*gsz_ji_djds_djdz(k,m)*kprl_ij
      6          - ans_css*gsz_djds(k,m)*kprl_ij*rnj
-c     >          + stell_rfp_specific_term6
-c     7          + stell_rfp_specific_term7
+     >          + stell_rfp_specific_term6
+     7          + stell_rfp_specific_term7
      9          + ans_scs*gzt_ji_djdz_djdt(k,m)*kprl_ij
      1          - ans_css*gzt_djdt(k,m)*rnj*kprl_ij
      2          + ans_ssc*gzt_djdz(k,m)*rmi*kprl_ij
