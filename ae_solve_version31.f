@@ -575,6 +575,7 @@ c
 	else
          jfcn(i,m) = phipf(m)/(bfield(i,m)*rjacob(i,m))
 	endif
+c   Derivatives of bfield/denom, which is -jfcn up to about 1 %.
          djds(i,m) = bfields(i,m)/denom - bfield(i,m)*dds/denom2
          djdt(i,m) = bfieldth(i,m)/denom
          djdz(i,m) = bfieldze(i,m)/denom
@@ -889,8 +890,8 @@ c
 	   d_kprl_i_nw_dtht = rmi*rni*alf_zet(m) - rmi*rmi*alf_tht(m)
 	   d_kprl_i_nw_dzet = rmi*rni*alf_tht(m) - rni*rni*alf_zet(m)
            kprl_ij = kprl_i*kprl_j
-           call scs_convolve(ans_ssc,meq,neq,mi,ni,mj,nj)  !eq=sin, i=cos, j=sin
-           call scs_convolve(ans_css,meq,neq,mj,nj,mi,ni)  !eq=sin, i=sin, j=cos
+           call scs_convolve(ans_ssc,meq,neq,mi,ni,mj,nj)  !eq=sin, i=sin, j=cos
+           call scs_convolve(ans_css,meq,neq,mj,nj,mi,ni)  !eq=sin, i=cos, j=sin
            call scs_convolve(ans_scs,mi,ni,mj,nj,meq,neq)  !eq=cos, i=sin, j=sin
            call ccc_convolve(ans_ccc,mi,ni,mj,nj,meq,neq)  !eq=cos, i=cos, j=cos
 	  if(lrfp) then
@@ -910,30 +911,30 @@ c
      >           ans_css*gsz_j(k,m)*kprl_j*rnj*rni*iota_inv_pf(m)
 	  else
            stell_rfp_specific_term2 =
-     >         -ans_scs*gss_j(k,m)*rmj*iotapf(m)*kprl_i
+     >         -ans_scs*gss_j(k,m)*rmi*iotapf(m)*kprl_j
            stell_rfp_specific_term3 =
      >          ans_scs*(gss_ji_djds2(k,m)*kprl_ij
-     >          - gss_djds(k,m)*iotapf(m)*(kprl_i*rmj - kprl_j*rmi)
+     >          + gss_djds(k,m)*iotapf(m)*(kprl_i*rmj + kprl_j*rmi)
      >          + rmi*rmj*gss_j(k,m)*iotapf(m)*iotapf(m))
            stell_rfp_specific_term4 =
-     >          -ans_scs*gst_djdt(k,m)*kprl_j*rmi*iotapf(m)
+     >          +ans_scs*gst_djdt(k,m)*kprl_j*rmi*iotapf(m)
            stell_rfp_specific_term5 =
-     >          -ans_css*gst_j(k,m)*rmi*rmj*kprl_j*iotapf(m)
+     >          -ans_ssc*gst_j(k,m)*rmi*rmj*kprl_j*iotapf(m)
            stell_rfp_specific_term6 =
-     >          -ans_scs*gsz_djdz(k,m)*kprl_j*rmi*iotapf(m)
+     >          +ans_scs*gsz_djdz(k,m)*kprl_j*rmi*iotapf(m)
            stell_rfp_specific_term7 =
-     >           ans_css*gsz_j(k,m)*kprl_j*rnj*rmi*iotapf(m)
+     >           ans_ssc*gsz_j(k,m)*kprl_j*rnj*rmi*iotapf(m)
 	  endif
            aa(i,j,m) = aa(i,j,m) + ans_scs*gss_j(k,m)*kprl_ij
 
            bb1(i,j,m) = bb1(i,j,m)
-     1           + ans_scs*gss_djds(k,m)*kprl_ij
-     3           + ans_scs*gst_djdt(k,m)*kprl_ij
-     4           + ans_css*gst_j(k,m)*rmj*kprl_ij
-     5           + ans_scs*gsz_djdz(k,m)*kprl_ij
+     1           - ans_scs*gss_djds(k,m)*kprl_ij
+     3           - ans_scs*gst_djdt(k,m)*kprl_ij
+     4           + ans_css*gst_j(k,m)*rmi*kprl_ij
+     5           - ans_scs*gsz_djdz(k,m)*kprl_ij
      1           
            bb2(i,j,m) = bb2(i,j,m) + stell_rfp_specific_term2
-     6           - ans_css*gsz_j(k,m)*rnj*kprl_j
+     6           - ans_css*gsz_j(k,m)*rni*kprl_ij
      8           - ans_css*(rmi*pres_a_zet_ft(k,m)               !new sym pressure term
      9           + rni*pres_a_tht_ft(k,m))                       !new sym pressure term
      1           - 0.5*ans_ccc*jprl_over_b_ft(k,m)
@@ -946,12 +947,12 @@ c
      4               (rnj + jpolf(m)*kprl_j_nw)
            dd1(i,j,m) = dd1(i,j,m) + stell_rfp_specific_term3
      4          + ans_scs*gtt_ji_djdt2(k,m)*kprl_ij
-     5          + ans_css*gtt_djdt(k,m)*kprl_ij*rmj
-     6          + ans_ssc*gtt_djdt(k,m)*kprl_ij*rmi
+     5          - ans_ssc*gtt_djdt(k,m)*kprl_ij*rmj
+     6          - ans_css*gtt_djdt(k,m)*kprl_ij*rmi
      7          + ans_ccc*gtt_j(k,m)*kprl_ij*rmi*rmj
      8          + ans_scs*gzz_ji_djdz2(k,m)*kprl_ij
-     9          - ans_css*gzz_djdz(k,m)*rnj*kprl_ij
-     1          - ans_ssc*gzz_djdz(k,m)*rni*kprl_ij
+     9          + ans_ssc*gzz_djdz(k,m)*rnj*kprl_ij
+     1          + ans_css*gzz_djdz(k,m)*rni*kprl_ij
      2          + ans_ccc*gzz_j(k,m)*rni*rnj*kprl_ij
 c     4          - ans_scs*bgradb2_ft(k,m)*kprl_i*kprl_j           !grad to grad_perp term
 c     5          + ans_ssc*b2gradb_ft(k,m)*kprl_j*kprl_i*kprl_i    !grad to grad_perp term
@@ -959,16 +960,16 @@ c     6          + ans_css*b2gradb_ft(k,m)*kprl_i*kprl_j*kprl_j    !grad to grad
 c     7          - ans_ccc*b3_ft(k,m)*((kprl_i*kprl_j)**2)         !grad to grad_perp term
            dd2(i,j,m) = dd2(i,j,m)
      1          + ans_scs*gst_ji_djds_djdt(k,m)*kprl_ij
-     2          + ans_css*gst_djds(k,m)*rmj*kprl_ij
+     2          - ans_ssc*gst_djds(k,m)*rmj*kprl_ij
      >          + stell_rfp_specific_term4
      3          + stell_rfp_specific_term5          
      5          + ans_scs*gsz_ji_djds_djdz(k,m)*kprl_ij
-     6          - ans_css*gsz_djds(k,m)*kprl_ij*rnj
-c     >          + stell_rfp_specific_term6
-c     7          + stell_rfp_specific_term7
+     6          + ans_ssc*gsz_djds(k,m)*kprl_ij*rnj
+     >          + stell_rfp_specific_term6
+     7          + stell_rfp_specific_term7
      9          + ans_scs*gzt_ji_djdz_djdt(k,m)*kprl_ij
-     1          - ans_css*gzt_djdt(k,m)*rnj*kprl_ij
-     2          + ans_ssc*gzt_djdz(k,m)*rmi*kprl_ij
+     1          + ans_ssc*gzt_djdt(k,m)*rnj*kprl_ij
+     2          - ans_css*gzt_djdz(k,m)*rmi*kprl_ij
      3          - ans_ccc*gzt_j(k,m)*rmi*rnj*kprl_ij
      4          + ans_scs*(rmi*rmj*pres_c_zet_ft(k,m)         !new sym pressure term
      5          + rni*rmj*pres_c_tht_ft(k,m)                  !new sym pressure term
